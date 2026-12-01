@@ -77,11 +77,33 @@ I chose to link Google sign-in to existing password accounts only when
 Google reports the email as verified.
 
 **R2a vehicle reference data (Nov 2026).** Claude Code suggested the
-three-table design (service schedules, schedule items, vehicle variants)
-and keeping trims, fluids and notes in the JSON file. It gave the
-skeleton of `commands.py` (imports, `@click.command`, `DATA_DIR`), the
-`app.cli.add_command` registration line, and an outline of the upsert
+three-table design (service schedules, schedule items, vehicle variants). 
+It gave the skeleton of `commands.py` (imports, `@click.command`, `DATA_DIR`), 
+the `app.cli.add_command` registration line, and an outline of the upsert
 logic and the three seed tests. I wrote the models, the seed logic and
 the tests from that outline. Claude reviewed my code and identified
 errors: wrong column types (`ScheduleItem.id`, `engine_cc`,
 `oil_capacity_litres`).
+
+**R2b user vehicles (Nov 2026).** I used Claude (through Claude Code and
+the Claude chat app) in two ways:
+
+- **Step-by-step guidance.** Claude suggested the `vehicles` table
+  design, the variant matching rules, the `VehicleForm` fields and the
+  dynamic option questions. It then walked me through building the
+  `Vehicle` model, `VehicleForm`, the variant matching service, the add
+  page and the tests one step at a time. I wrote the code for each step.
+- **Suggested improvements.** Once a part worked, Claude reviewed it and
+  suggested improvements, which I made. It identified errors including
+  validators defined outside the form class, option fields added inside
+  `__init__`, and a first edit page that skipped the matching (so a car
+  with build year 15 could be saved). It also reviewed how car-specific
+  the matching is.
+
+I wrote the "My cars" page, the ownership check (`get_own_vehicle`), the
+form pre-filling and the ownership tests, and moved the add page's checks
+into a shared helper for the edit page. I tested in the browser and found
+usability problems: option questions showing for the wrong range, the
+engine list not following the trim, unclear matching errors and impossible
+build years. Claude suggested fixes and I made the changes. I chose to
+keep the form short (progressive profiling), with gearbox still required.
