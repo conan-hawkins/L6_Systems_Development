@@ -1,0 +1,58 @@
+{
+  "id": "test_hatch_mk1",
+  "make": "Testmake",
+  "models": ["Hatch"],
+  "generation": "Mk1",
+  "built_from": "1990-01",
+  "built_before": "1996-01",
+
+  "trims": {
+    "Hatch": ["L", "Sport"]
+  },
+  "trim_rules": {
+    "Sport": {"engine_cc": [1998]}
+  },
+  "options": {
+    "sunroof": "Sunroof",
+    "electric_windows": "Electric windows"
+  },
+
+  "variants": [
+    {
+      "id": "test_hatch_mk1_small",
+      "label": "1.4 litre",
+      "engine_cc": [1390],
+      "valves": 8,
+      "built_from": "1990-01",
+      "built_before": "1996-01",
+      "engine_codes": [],
+      "chapters": [],
+      "oil_capacity_litres": {},
+      "tyre_pressures_cold": {},
+      "service_schedule": "standard"
+    },
+    {
+      "id": "test_hatch_mk1_large",
+      "label": "2.0 litre",
+      "engine_cc": [1998],
+      "valves": 8,
+      "built_from": "1990-01",
+      "built_before": "1996-01",
+      "engine_codes": [],
+      "chapters": [],
+      "oil_capacity_litres": {},
+      "tyre_pressures_cold": {},
+      "service_schedule": "standard"
+    }
+  ],
+
+  "service_schedules": {
+    "standard": [
+      {"task": "Engine oil and filter renewal", "manual_section": "test_hatch_mk1:1:1", "miles": 6000, "months": 12}
+    ]
+  },
+
+  "notes": [
+    "A made-up car range, not a real car. It exists to show that adding a car needs only a JSON file and a re-seed, with no code changes."
+  ]
+}

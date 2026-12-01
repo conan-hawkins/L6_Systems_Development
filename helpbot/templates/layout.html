@@ -12,8 +12,9 @@
             <span>Logged in as {{ current_user.email }}</span>
             <form method="post" action="{{ url_for('auth.logout') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">Log out</button>
+                <button type="submit">Log out</button>            
             </form>
+            <a href="{{ url_for('vehicles.index') }}">My Vehicles</a>
         {% else %}
             <a href="{{ url_for('auth.login') }}">Login</a>
             <a href="{{ url_for('auth.register') }}">Register</a>

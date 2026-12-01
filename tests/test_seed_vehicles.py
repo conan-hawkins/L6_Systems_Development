@@ -3,7 +3,8 @@
 from helpbot.extensions import db
 from helpbot.models import ScheduleItem, ServiceSchedule, VehicleVariant
 
-EXPECTED = {"schedules": 2, "items": 64, "variants": 5}
+# Golf Mk2: 2 schedules, 64 items, 5 variants. Test Hatch: 1 schedule, 1 item, 2 variants.
+EXPECTED = {"schedules": 3, "items": 65, "variants": 7}
 
 
 # ---------- helpers ----------

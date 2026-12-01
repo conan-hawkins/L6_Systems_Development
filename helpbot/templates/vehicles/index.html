@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block title %}My cars - HelpBot{% endblock %}
+{% block content %}
+<div class="main">
+    <h2>My cars</h2>
+
+    {% if vehicles %}
+        <ul>
+        {% for vehicle in vehicles %}
+            <li>
+                {# model and build year, e.g. "Golf, 1988" #}
+                {{ vehicle.model }}, {{ vehicle.build_year }}
+                <br>
+                {# mileage, e.g. "90,000 miles" #}
+                {{ "{:,}".format(vehicle.mileage) }} miles
+                <br>
+                {% if vehicle.variant %}
+                    {# the variant's name, e.g. "1.6 or 1.8 litre 8-valve, built from August 1985" #}
+                    {{ vehicle.variant.name }}
+                {% else %}
+                    Not confirmed yet
+                {% endif %}
+                <br>
+                {# link to the car's edit page, e.g. "/vehicles/1/edit" #}
+                <a href="{{ url_for('vehicles.edit', vehicle_id=vehicle.id) }}">Edit</a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>You haven't added a car yet.</p>
+    {% endif %}
+
+    <a href="{{ url_for('vehicles.add') }}">Add a car</a>
+</div>
+{% endblock %}
