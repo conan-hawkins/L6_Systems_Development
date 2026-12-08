@@ -16,7 +16,7 @@ class Vehicle(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
-    family = db.Column(db.String(64), nullable=False)  # e.g. "vw_golf_mk2"
+    range_id = db.Column(db.String(64), db.ForeignKey("vehicle_ranges.id"), nullable=False)  # e.g. "vw_golf_mk2"
     variant_id = db.Column(db.String(64), db.ForeignKey("vehicle_variants.id"), nullable=True)
     model = db.Column(db.String(32), nullable=False)
     trim = db.Column(db.String(32), nullable=True)

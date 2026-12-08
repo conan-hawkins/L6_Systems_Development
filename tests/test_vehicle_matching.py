@@ -1,5 +1,7 @@
 """Tests for variant matching. The real seed data is loaded into the in-memory database."""
 
+from helpbot.extensions import db
+from helpbot.models import VehicleRange
 from helpbot.services.vehicle_matching import match_variants
 
 FAMILY = "vw_golf_mk2"
@@ -58,7 +60,7 @@ def test_match_date_outside_range_rejected(seeded):
 
 
 def test_match_unknown_family_rejected(seeded):
-    """A made-up family, including a path-traversal attempt, is never used as a file path."""
+    """A made-up range id, including a path-traversal attempt, is only looked up in the database and not found."""
     for family in ["../x", "../../etc/passwd", "no_such_range", ""]:
         result = match_variants(family, "Golf", None, None, 1988, None)
         assert result.status == "rejected"
@@ -75,7 +77,16 @@ def test_match_no_variant_says_which_details(seeded):
 
 
 def test_match_range_not_seeded_is_not_blamed_on_user(app):
-    """A range with no variants in the database gets a message that doesn't blame the user's details."""
+    """A range with no variants in the database gets a message that doesn't blame the user's details.
+
+    This is the state the migration leaves: a placeholder range row, before seed-vehicles has run.
+    """
+    db.session.add(VehicleRange(
+        id=FAMILY, make=FAMILY, generation="", built_from="0000-01", built_before="0000-01",
+        models=["Golf"], trims={}, trim_rules={}, options={},
+    ))
+    db.session.commit()
+
     result = match()
     assert result.status == "rejected"
     assert "can't be added yet" in result.reason
