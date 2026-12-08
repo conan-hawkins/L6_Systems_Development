@@ -1,7 +1,7 @@
 """Match a car's details to the vehicle variants it could be.
 
-The car range data is loaded by vehicle_catalogue.py; this module only
-applies the matching rules to it.
+The car range is read from the database by vehicle_catalogue.py; this module
+only applies the matching rules to it.
 """
 
 import calendar
@@ -23,32 +23,37 @@ def _rejected(reason):
     return MatchResult(status="rejected", reason=reason)
 
 
-def match_variants(family, model, trim, engine_cc, build_year, build_month):
+def match_variants(range_id, model, trim, engine_cc, build_year, build_month):
     """Return the variants a car could be. trim, engine_cc and build_month may be None."""
-    data = load_range(family)
-    if data is None:
-        return _rejected(f"Unknown vehicle range: {family}.")
+    vehicle_range = load_range(range_id)
+    if vehicle_range is None:
+        return _rejected(f"Unknown vehicle range: {range_id}.")
 
     variants = db.session.scalars(
-        db.select(VehicleVariant).filter_by(family=family)
+        db.select(VehicleVariant).filter_by(range_id=range_id)
     ).all()
-    return _match(data, variants, model, trim, engine_cc, build_year, build_month)
+    if not variants:
+        # The range exists but has no variants, e.g. a placeholder left by the migration
+        # before seed-vehicles has run. No car can match, so this is checked before the
+        # rules: otherwise the placeholder's dates would give a reason that blames the user.
+        return _rejected(f"The {model} can't be added yet. Please try again later.")
+    return _match(vehicle_range, variants, model, trim, engine_cc, build_year, build_month)
 
 
-def _match(data, variants, model, trim, engine_cc, build_year, build_month):
+def _match(vehicle_range, variants, model, trim, engine_cc, build_year, build_month):
     """The matching rules, separate from loading so they can be tested without a database."""
     # Rule 2: model and trim
-    if model not in data["models"]:
+    if model not in vehicle_range.models:
         return _rejected(f"{model} is not covered by this range.")
 
-    rule = data["trim_rules"].get(trim) if trim else None
+    rule = vehicle_range.trim_rules.get(trim) if trim else None
 
     # Checked before the trim list: a trim like GTD is not in the list at all,
     # and "diesel is not supported" is a better reason than "unknown trim".
     if rule and "unsupported" in rule:
         return _rejected(f"{trim} is not supported ({rule['unsupported']}).")
 
-    if trim and trim not in data["trims"].get(model, []):
+    if trim and trim not in vehicle_range.trims.get(model, []):
         return _rejected(f"{trim} is not a known trim for the {model}.")
 
     # Rule 3: trim rules narrow the engine sizes and variants
@@ -67,9 +72,9 @@ def _match(data, variants, model, trim, engine_cc, build_year, build_month):
     else:
         earliest = latest = f"{build_year:04d}-{build_month:02d}"
 
-    if latest < data["built_from"] or earliest >= data["built_before"]:
+    if latest < vehicle_range.built_from or earliest >= vehicle_range.built_before:
         return _rejected(
-            f"This range was built from {data['built_from']} to {data['built_before']}, "
+            f"This range was built from {vehicle_range.built_from} to {vehicle_range.built_before}, "
             "and the car is outside that."
         )
 
@@ -89,10 +94,6 @@ def _match(data, variants, model, trim, engine_cc, build_year, build_month):
         return MatchResult(status="matched", variants=matches)
     if len(matches) > 1:
         return MatchResult(status="ambiguous", variants=matches)
-    if not variants:
-        # The JSON file exists but its variants aren't in the database, so seed-vehicles
-        # hasn't been run. That isn't the user's mistake, so the message doesn't blame them.
-        return _rejected(f"The {model} can't be added yet. Please try again later.")
     return _rejected(_no_match_reason(model, trim, engine_cc, build_year, build_month))
 
 

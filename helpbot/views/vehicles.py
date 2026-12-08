@@ -6,7 +6,7 @@ from flask_login import current_user, login_required
 from helpbot.extensions import db
 from helpbot.forms import DONT_KNOW, vehicle_form_for
 from helpbot.models import Vehicle
-from helpbot.services.vehicle_catalogue import load_catalogue, load_range, make_for_family
+from helpbot.services.vehicle_catalogue import load_catalogue, load_range, make_for_range
 from helpbot.services.vehicle_matching import match_variants
 
 vehicles = Blueprint("vehicles", __name__, url_prefix="/vehicles")
@@ -93,7 +93,7 @@ def fill_vehicle(form, vehicle):
         form.form_errors.append(result.reason)
         return False
 
-    vehicle.family = family
+    vehicle.range_id = family
     vehicle.model = model
     # Ambiguous cars are saved without a variant until it is confirmed, see decision 6.
     vehicle.variant_id = result.variants[0].id if result.status == "matched" else None
@@ -105,7 +105,7 @@ def fill_vehicle(form, vehicle):
     # Only store the options that belong to this car's range.
     vehicle.options = {
         key: OPTION_VALUES.get(getattr(form, f"option_{key}").data)
-        for key in load_range(family).get("options", {})
+        for key in load_range(family).options
     }
     vehicle.mileage = form.mileage.data
     vehicle.last_service_date = form.last_service_date.data
@@ -150,8 +150,8 @@ def edit(vehicle_id):
 
     if request.method == "GET":
         # The dropdown values are "family:model", so build the value from the saved car.
-        form.model.data = f"{vehicle.family}:{vehicle.model}"
-        form.make.data = make_for_family(vehicle.family)
+        form.model.data = f"{vehicle.range_id}:{vehicle.model}"
+        form.make.data = make_for_range(vehicle.range_id)
 
         for key, value in vehicle.options.items():
             # If the form has a field for this option, set its data to "yes", "no" or "".

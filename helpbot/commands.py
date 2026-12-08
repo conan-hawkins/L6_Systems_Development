@@ -6,14 +6,15 @@ from pathlib import Path
 import click
 
 from helpbot.extensions import db
-from helpbot.models import ServiceSchedule, ScheduleItem, VehicleVariant
+from helpbot.models import ServiceSchedule, ScheduleItem, VehicleRange, VehicleVariant
 
+# The only place in the app that reads the vehicle JSON files.
 DATA_DIR = Path(__file__).parent / "data" / "vehicles"
 
 
-def schedule_id(family, key):
-    """Schedule keys like "pre_aug_1985" repeat across families, so prefix the family."""
-    return f"{family}_{key}"
+def schedule_id(range_id, key):
+    """Schedule keys like "pre_aug_1985" repeat across ranges, so prefix the range."""
+    return f"{range_id}_{key}"
 
 
 @click.command("seed-vehicles")
@@ -22,17 +23,34 @@ def seed_vehicles():
     for path in sorted(DATA_DIR.glob("*.json")):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        family = data["id"]
+        range_id = data["id"]
+
+        # The range comes first: schedules and variants have a foreign key to it.
+        vehicle_range = db.session.get(VehicleRange, range_id)
+        if vehicle_range is None:
+            vehicle_range = VehicleRange(id=range_id)
+            db.session.add(vehicle_range)
+        vehicle_range.make = data["make"]
+        vehicle_range.generation = data["generation"]
+        vehicle_range.built_from = data["built_from"]
+        vehicle_range.built_before = data["built_before"]
+        vehicle_range.models = data["models"]
+        vehicle_range.trims = data["trims"]
+        vehicle_range.trim_rules = data["trim_rules"]
+        vehicle_range.options = data.get("options", {})
+        # Send the range's INSERT to the database now, so it exists before the
+        # schedules and variants below are inserted.
+        db.session.flush()
 
         # "service_schedules" is a dict of {schedule key: [task rows]}, not a list
         for key, items in data["service_schedules"].items():
-            # The schedule ID is unique across all families, so we can use it as the primary key.
-            sid = schedule_id(family, key)
+            # The schedule ID is unique across all ranges, so we can use it as the primary key.
+            sid = schedule_id(range_id, key)
             schedule = db.session.get(ServiceSchedule, sid)
             if schedule is None:
                 schedule = ServiceSchedule(id=sid)
                 db.session.add(schedule)
-            schedule.family = family
+            schedule.range_id = range_id
             schedule.name = key
 
             for row in items:
@@ -49,14 +67,14 @@ def seed_vehicles():
                 item.only_if_condition = row.get("only_if")
 
         for v in data["variants"]:
-            # The variant ID is unique across all families, so we can use it as the primary key.
+            # The variant ID is unique across all ranges, so we can use it as the primary key.
             variant = db.session.get(VehicleVariant, v["id"])
             if variant is None:
                 variant = VehicleVariant(id=v["id"])
                 db.session.add(variant)
-            variant.family = family
+            variant.range_id = range_id
             variant.name = v["label"]
-            variant.schedule_id = schedule_id(family, v["service_schedule"])
+            variant.schedule_id = schedule_id(range_id, v["service_schedule"])
             variant.built_from = v["built_from"]
             variant.built_before = v["built_before"]
             variant.engine_cc = v["engine_cc"]

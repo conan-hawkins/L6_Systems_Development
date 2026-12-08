@@ -26,7 +26,7 @@ BASE = {
 
 # A valid vehicle for the second user, added straight to the database, so it uses the model's column names.
 USER_2_CAR = {
-    "family": "vw_golf_mk2",
+    "range_id": "vw_golf_mk2",
     "model": "Jetta",
     "gearbox": "automatic",
     "mileage": 100000,
@@ -249,7 +249,7 @@ def test_second_range_car_added_and_matched(client, logged_in):
     response = post_vehicle(client, **{**HATCH_CAR, "trim": "Sport", "option_electric_windows": "yes"})
     assert response.status_code == 302
     car = latest_vehicle()
-    assert car.family == "test_hatch_mk1"
+    assert car.range_id == "test_hatch_mk1"
     assert car.variant_id == "test_hatch_mk1_large"
     # The Golf's options, e.g. contact_breaker_ignition, aren't stored for this car.
     assert car.options == {"sunroof": None, "electric_windows": True}
@@ -264,10 +264,11 @@ def test_second_range_uses_its_own_rules(client, logged_in):
     assert count_vehicles() == 0
 
 
-def test_option_questions_belong_to_their_ranges():
+def test_option_questions_belong_to_their_ranges(seeded):
     """Each option question lists only the ranges that ask it, so the page can hide the rest.
 
     The hiding happens in the browser, so this checks the data the page is given.
+    The catalogue is read from the database, so it needs the seeded data.
     """
     families = load_catalogue().option_families
     assert families["contact_breaker_ignition"] == ["vw_golf_mk2"]  # Golf only
@@ -275,8 +276,8 @@ def test_option_questions_belong_to_their_ranges():
     assert sorted(families["sunroof"]) == ["test_hatch_mk1", "vw_golf_mk2"]  # both
 
 
-def test_trim_engine_limits_come_from_each_range():
-    """The trims that only come with some engine sizes are read from each range's JSON."""
+def test_trim_engine_limits_come_from_each_range(seeded):
+    """The trims that only come with some engine sizes are read from each range's row in the database."""
     trim_engines = load_catalogue().trim_engines
     assert trim_engines["vw_golf_mk2"] == {"GTI": [1781]}
     assert trim_engines["test_hatch_mk1"] == {"Sport": [1998]}

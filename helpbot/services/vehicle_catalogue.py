@@ -1,28 +1,25 @@
-"""Load the car range data from the JSON files in helpbot/data/vehicles/.
+"""Read the car range data from the database.
 
-This module only reads the data, and vehicle_matching.py only applies the
-rules to it, so the two are kept apart.
+seed-vehicles (commands.py) copies the JSON files into vehicle_ranges and
+vehicle_variants, and this module only reads those tables. vehicle_matching.py
+applies the matching rules to what it returns, so the two are kept apart.
 """
 
-import json
 from dataclasses import dataclass, field
-from pathlib import Path
 
-DATA_DIR = Path(__file__).parent.parent / "data" / "vehicles"
+from helpbot.extensions import db
+from helpbot.models import VehicleRange, VehicleVariant
 
 
-def load_range(family):
-    """Load a car range's JSON, or None if there is no such range.
+def load_range(range_id):
+    """Return the VehicleRange with this id, or None if there is no such range."""
+    return db.session.get(VehicleRange, range_id)
 
-    The family is checked against the files that exist, rather than being
-    put into a path, so a made-up family can never reach outside DATA_DIR.
-    """
-    available = {path.stem: path for path in DATA_DIR.glob("*.json")}
-    path = available.get(family)
-    if path is None:
-        return None
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+
+def make_for_range(range_id):
+    """Return the make a car range belongs to, or None if there is no such range."""
+    vehicle_range = load_range(range_id)
+    return vehicle_range.make if vehicle_range else None
 
 
 @dataclass
@@ -31,7 +28,7 @@ class Catalogue:
 
     # The models of each make, e.g. {"Volkswagen": [("vw_golf_mk2", "Golf", "Golf Mk2 (1984-1992)"), ...]}
     makes: dict = field(default_factory=dict)
-    # The trims of each model, keyed "family:model", e.g. {"vw_golf_mk2:Golf": ["base", "C", ...]}
+    # The trims of each model, keyed "range_id:model", e.g. {"vw_golf_mk2:Golf": ["base", "C", ...]}
     trims: dict = field(default_factory=dict)
     # The engine sizes of each range, e.g. {"vw_golf_mk2": [1043, 1272, 1595, 1781]}
     engines: dict = field(default_factory=dict)
@@ -44,32 +41,27 @@ class Catalogue:
 
 
 def load_catalogue():
-    """Read every car range's JSON file into one Catalogue."""
+    """Read every range and its variants into one Catalogue.
+
+    Two queries in total, one for the ranges and one for the variants, rather
+    than one query for each range's variants inside the loop.
+    """
     catalogue = Catalogue()
-    for path in sorted(DATA_DIR.glob("*.json")):
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        family = data["id"]
-        years = f"{data['built_from'][:4]}-{data['built_before'][:4]}"
-        for name in data["models"]:
-            label = f"{name} {data['generation']} ({years})"
-            catalogue.makes.setdefault(data["make"], []).append((family, name, label))
-            catalogue.trims[f"{family}:{name}"] = data["trims"].get(name, [])
-        catalogue.engines[family] = sorted({cc for v in data["variants"] for cc in v["engine_cc"]})
-        catalogue.trim_engines[family] = {
-            trim: rule["engine_cc"] for trim, rule in data["trim_rules"].items() if "engine_cc" in rule
+    ranges = db.session.scalars(db.select(VehicleRange).order_by(VehicleRange.id)).all()
+    variants = db.session.scalars(db.select(VehicleVariant)).all()
+
+    for r in ranges:
+        years = f"{r.built_from[:4]}-{r.built_before[:4]}"
+        for name in r.models:
+            label = f"{name} {r.generation} ({years})"
+            catalogue.makes.setdefault(r.make, []).append((r.id, name, label))
+            catalogue.trims[f"{r.id}:{name}"] = r.trims.get(name, [])
+        # Engine sizes come from the variants table, not a copy in the range.
+        catalogue.engines[r.id] = sorted({cc for v in variants if v.range_id == r.id for cc in v.engine_cc})
+        catalogue.trim_engines[r.id] = {
+            trim: rule["engine_cc"] for trim, rule in r.trim_rules.items() if "engine_cc" in rule
         }
-        catalogue.options.update(data.get("options", {}))
-        for key in data.get("options", {}):
-            catalogue.option_families.setdefault(key, []).append(family)
+        catalogue.options.update(r.options)
+        for key in r.options:
+            catalogue.option_families.setdefault(key, []).append(r.id)
     return catalogue
-
-
-def make_for_family(family):
-    """Return the make a car range belongs to, or None if it isn't in the catalogue."""
-    catalogue = load_catalogue()
-    for make, models in catalogue.makes.items():
-        for model_family, _, _ in models:
-            if model_family == family:
-                return make
-    return None

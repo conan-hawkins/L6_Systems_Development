@@ -107,3 +107,11 @@ usability problems: option questions showing for the wrong range, the
 engine list not following the trim, unclear matching errors and impossible
 build years. Claude suggested fixes and I made the changes. I chose to
 keep the form short (progressive profiling), with gearbox still required.
+
+**Vehicle ranges table (Dec 2026, issue #22).** I decided the app should
+read vehicle data only from the database, with the JSON files used only to
+seed it. Claude first suggested normalising the
+range data to 3NF (six tables). I decided that was too complex for this
+unit and chose one table with JSON columns as semi-structured data. I renamed a column, family to range_id to be more descriptive. 
+
+- **Suggested improvements.** The `VehicleRange` model was debugged by claude, same as migration, seed changes, and database-backed `vehicle_catalogue.py`.
