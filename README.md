@@ -115,3 +115,10 @@ range data to 3NF (six tables). I decided that was too complex for this
 unit and chose one table with JSON columns as semi-structured data. I renamed a column, family to range_id to be more descriptive. 
 
 - **Suggested improvements.** The `VehicleRange` model was debugged by claude, same as migration, seed changes, and database-backed `vehicle_catalogue.py`.
+
+**Database design notes (Dec 2026).** I drew the first ERD in
+`docs/database-design.md`; Claude corrected its relationships and layout.
+At my request, Claude then wrote the rest of `docs/database-design.md`
+(notes on the justification, trade-offs and alternatives) from the code and
+my planning document, and cut it down to the points the marking criteria
+reward. I reviewed it against the code.
