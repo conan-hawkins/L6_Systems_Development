@@ -125,3 +125,12 @@ was wrong it asked me questions rather than giving me the wording (for
 example, I had the `range_id` duplication the wrong way round, and first
 credited the foreign keys instead of `match_variants` for keeping it
 consistent).
+
+**R3 service due (Dec 2026, issue #21).** I wrote `service_due.py`
+(`add_months`, `next_due`, `due_status`, `applies` and `due_items`) and
+chose the baseline rule: if there is no service history, the item counts
+as overdue. Claude reviewed each function and identified errors, including
+`applies` using attributes the model doesn't have, `next_due` crashing when
+there was no last service, and `due_status` returning "not_due" when it
+could not tell. I wrote the tests and cut the planned list down to the ones
+that cover the main rules.
