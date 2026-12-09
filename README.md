@@ -116,9 +116,12 @@ unit and chose one table with JSON columns as semi-structured data. I renamed a 
 
 - **Suggested improvements.** The `VehicleRange` model was debugged by claude, same as migration, seed changes, and database-backed `vehicle_catalogue.py`.
 
-**Database design notes (Dec 2026).** I drew the first ERD in
+**Database design notes (Dec 2026, issue #24).** I drew the first ERD in
 `docs/database-design.md`; Claude corrected its relationships and layout.
-At my request, Claude then wrote the rest of `docs/database-design.md`
-(notes on the justification, trade-offs and alternatives) from the code and
-my planning document, and cut it down to the points the marking criteria
-reward. I reviewed it against the code.
+Claude drafted the design notes from my code and planning document and cut
+them down to the points the marking criteria reward. I then rewrote the
+notes in my own words. Claude only checked the facts, and where something
+was wrong it asked me questions rather than giving me the wording (for
+example, I had the `range_id` duplication the wrong way round, and first
+credited the foreign keys instead of `match_variants` for keeping it
+consistent).
