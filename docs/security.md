@@ -1,6 +1,6 @@
 # Cloud security design
 
-TODO: password hashing, session handling, CSRF, Google OAuth, secrets management, HTTPS, role-based access, API key protection, risks and trade-offs.
+TODO (short notes, as below): password hashing, session handling, CSRF, Google OAuth, secrets management, HTTPS, ownership checks on vehicles and conversations, API key protection. Limitations: no rate limiting on the chat endpoint, LLM may ignore "no repair steps".
 
 ## MongoDB Atlas
 
