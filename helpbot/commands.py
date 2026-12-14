@@ -82,7 +82,7 @@ def seed_vehicles():
             variant.valves = v["valves"]
             variant.oil_capacity_litres = v["oil_capacity_litres"]
             variant.tyre_pressures_cold = v["tyre_pressures_cold"]
-            variant.chapters = v["chapters"]
+            variant.chapters = v["chapters"] + data.get("common_chapters", [])
                 
     db.session.commit()
     click.echo("Vehicle reference data seeded successfully.")
