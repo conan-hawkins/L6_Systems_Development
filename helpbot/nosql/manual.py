@@ -2,6 +2,8 @@
 
 from helpbot.nosql import get_db
 
+MIN_SCORE = 5.0  # minimum text search score to consider a section relevant
+
 
 def search_sections(question, range_id, chapters, limit=3):
     """Return the best-matching manual sections for this car, best first."""
@@ -24,4 +26,5 @@ def search_sections(question, range_id, chapters, limit=3):
         query["chapter"] = {"$in": chapters}
 
     cursor = get_db().manual_sections.find(query, projection)
-    return list(cursor.sort([("score", {"$meta": "textScore"})]).limit(limit))
+    results = list(cursor.sort([("score", {"$meta": "textScore"})]).limit(limit))
+    return [s for s in results if s["score"] >= MIN_SCORE]

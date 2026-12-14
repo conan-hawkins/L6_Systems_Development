@@ -33,6 +33,10 @@ select {
     border-radius: 5px;
 }
 
+#messages p {
+    white-space: pre-line;
+}
+
 button[type="submit"],
 input[type="submit"] {
     padding: 15px;

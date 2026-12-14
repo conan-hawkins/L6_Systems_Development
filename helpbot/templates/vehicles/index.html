@@ -23,6 +23,7 @@
                 <br>
                 {# link to the car's edit page, e.g. "/vehicles/1/edit" #}
                 <a href="{{ url_for('vehicles.edit', vehicle_id=vehicle.id) }}">Edit</a>
+                <a href="{{ url_for('chat.index', vehicle_id=vehicle.id) }}">Ask a question</a>
             </li>
         {% endfor %}
         </ul>
