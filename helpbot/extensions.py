@@ -13,6 +13,7 @@ from flask_migrate import Migrate
 from authlib.integrations.flask_client import OAuth
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from helpbot.nosql import init_mongo
 
 
 @event.listens_for(Engine, "connect")
@@ -50,4 +51,4 @@ def init_extensions(app):
     login_manager.login_view = "auth.login"
     csrf.init_app(app)
     migrate.init_app(app, db)
-    # TODO: connect to MongoDB (see helpbot/nosql/__init__.py).
+    init_mongo(app)
