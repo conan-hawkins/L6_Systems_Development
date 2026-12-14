@@ -134,3 +134,15 @@ as overdue. Claude reviewed each function and identified errors, including
 there was no last service, and `due_status` returning "not_due" when it
 could not tell. I wrote the tests and cut the planned list down to the ones
 that cover the main rules.
+
+**Chat with safety rules (Dec 2026, issue #26).** I wrote the manual
+search, the safety check, the conversation store, the OpenAI call, the
+prompt, `send_message`, the chat page and the tests. Claude walked me
+through each part one step at a time: the MongoDB connection 
+(`init_mongo` and `get_db`), and skeletons for the API endpoint, 
+the chat JavaScript and the two tests (which I filled in).
+Claude reviewed my code and identified errors, including the safety check
+treating unknown car ranges as safe, an OpenAI client created outside the
+app context, and a name clash. Claude explained why weak search matches
+caused a false brake warning on a turbo question and suggested a minimum 
+search score, which I added. 
