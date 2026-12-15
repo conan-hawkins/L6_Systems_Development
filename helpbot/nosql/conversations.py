@@ -27,3 +27,8 @@ def add_message(conversation_id, message):
 def get_conversation(conversation_id, user_id):
     """Return this user's conversation, or None if it isn't theirs."""
     return get_db().conversations.find_one({"_id": conversation_id, "user_id": user_id})
+
+
+def delete_conversations(user_id):
+    """Delete this user's conversations."""
+    return get_db().conversations.delete_many({"user_id": user_id}).deleted_count
