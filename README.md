@@ -156,3 +156,8 @@ was always 0, a name clash between the endpoint and the service function, and
 a CSRF token name that didn't match the HTML. It also pointed out that the
 test could pass even if my car was never added, so I added a check before
 the delete. I tested the button in the browser with a throwaway account.
+
+**R3 reminders endpoint (Dec 2026, issue #30).** Claude suggested one
+endpoint for the cloud function instead of the per-car endpoint in my
+plan, protected by a secret key. I wrote the test, and checked the 
+output against real data.
