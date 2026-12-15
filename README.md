@@ -145,4 +145,14 @@ Claude reviewed my code and identified errors, including the safety check
 treating unknown car ranges as safe, an OpenAI client created outside the
 app context, and a name clash. Claude explained why weak search matches
 caused a false brake warning on a turbo question and suggested a minimum 
-search score, which I added. 
+search score, which I added.
+
+**R8 delete account (Dec 2026, issue #28).** I wrote `delete_conversations`,
+`delete_account`, the `DELETE /api/v1/account` endpoint, the delete button
+and its JavaScript. Claude suggested the order (MongoDB first, then vehicles
+before the user because of the foreign key, in one commit). Claude reviewed 
+my code and identified errors, including a delete that ran twice so the count 
+was always 0, a name clash between the endpoint and the service function, and
+a CSRF token name that didn't match the HTML. It also pointed out that the
+test could pass even if my car was never added, so I added a check before
+the delete. I tested the button in the browser with a throwaway account.
