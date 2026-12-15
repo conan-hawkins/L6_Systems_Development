@@ -41,3 +41,17 @@ def test_delete_account_removes_data_from_both_stores(client, logged_in, monkeyp
     assert db.session.get(User, logged_in) is None
     # check the other user's car is still there
     assert count_vehicles() == 1
+
+
+def test_reminders_needs_the_right_key(app, client):
+    """The reminders endpoint refuses a missing or wrong key."""
+    app.config["REMINDERS_API_KEY"] = "right-key"
+
+    # No key
+    assert client.get("/api/v1/reminders").status_code == 401
+
+    # Wrong key
+    assert client.get("/api/v1/reminders", headers={"X-API-Key": "wrong-key"}).status_code == 401
+
+    # The right key gets in
+    assert client.get("/api/v1/reminders", headers={"X-API-Key": "right-key"}).status_code == 200

@@ -8,4 +8,4 @@ from flask import Blueprint
 api = Blueprint("api", __name__, url_prefix="/api/v1")
 
 # Imported after the blueprint exists so the route modules can use it.
-from helpbot.api import account, chat  # noqa: E402,F401
+from helpbot.api import account, chat, reminders  # noqa: E402,F401
