@@ -32,5 +32,13 @@
     {% endif %}
 
     <a href="{{ url_for('vehicles.add') }}">Add a car</a>
+
+    <p>Delete my account. This removes your cars and chat history and can't be undone.</p>
+    <button type="button" id="delete-account" data-csrf="{{ csrf_token() }}">Delete my account</button>
 </div>
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/account.js') }}"></script>
 {% endblock %}
