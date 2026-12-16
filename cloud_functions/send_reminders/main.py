@@ -15,7 +15,7 @@ def build_email(car):
     """Return the email text for one car."""
     email_text = f"Your {car['car']} has service items due:\n\n"
     for item in car["items"]:
-        email_text += f" - {item['task']}: {item['status'].replace('_', ' ')} (by {item['due_date'].replace('_', ' ')} or {item['due_mileage']} miles)\n"
+        email_text += f" - {item['task']}: {item['status'].replace('_', ' ')} (by {item['due_date']} or {item['due_mileage']} miles)\n"
     return email_text
 
 
