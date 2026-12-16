@@ -161,3 +161,9 @@ the delete. I tested the button in the browser with a throwaway account.
 endpoint for the cloud function instead of the per-car endpoint in my
 plan, protected by a secret key. I wrote the test, and checked the 
 output against real data.
+
+**R4 reminder emails (Dec 2026, issue #32).** Claude identified a bug 
+that one refused email in build_email would stop all the others, and I 
+added a try/except to fix this. Claude also fixed a crash in my email 
+formatting when a due date was missing.I tested it locally and received 
+the reminder email.
