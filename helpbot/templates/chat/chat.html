@@ -1,8 +1,14 @@
 {% extends "layout.html" %}
 {% block title %}Chat - HelpBot{% endblock %}
 {% block content %}
-<h1>Chat</h1>
-<!-- TODO: conversation list, message window, input box -->
+<h1>What questions do you have about your {{ vehicle.model }} {{ vehicle.build_year }}?</h1>
+
+<div id="messages"></div>
+<form id="chat-form" data-vehicle-id="{{ vehicle.id }}" data-csrf="{{ csrf_token() }}">
+    <textarea name="text" maxlength="500" required></textarea>
+    <button type="submit">Send</button>
+</form>
+
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/chat.js') }}"></script>

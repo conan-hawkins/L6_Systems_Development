@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+{% block title %}Add vehicle - HelpBot{% endblock %}
+
+{# Only these are needed for general advice, so everything else is optional
+   and can be filled in later. See decision 6 in docs/decisions.md. #}
+{% set required = ["make", "model", "build_year", "gearbox", "mileage"] %}
+{% set skip = ["CSRFTokenField", "SubmitField"] %}
+
+{% macro render_field(field) %}
+    {{ field.label }}
+    {{ field() }}
+    {% for error in field.errors %}
+        <span class="error">{{ error }}</span>
+    {% endfor %}
+{% endmacro %}
+
+{% block content %}
+<div class="main">
+    <h2>{{ heading or "Add your car" }}</h2>
+    <form method="post">
+        {{ form.hidden_tag() }}
+
+        {# Show errors about the car as a whole, e.g. a trim and engine that don't go together. #}
+        {% for error in form.form_errors %}
+            <p class="error">{{ error }}</p>
+        {% endfor %}
+
+        {% for name in required %}
+            {{ render_field(form[name]) }}
+        {% endfor %}
+
+        {# Open the optional section if any of its fields has an error, so the error is visible.
+           Also open it for an error about the whole car, because the fix is often a trim or engine size. #}
+        {% set ns = namespace(open=form.form_errors|length > 0) %}
+        {% for field in form if field.name not in required and field.errors %}
+            {% set ns.open = true %}
+        {% endfor %}
+
+        <details {% if ns.open %}open{% endif %}>
+            <summary>More details (optional)</summary>
+            <p>These help give exact service intervals. Skip anything you don't know.</p>
+            {% for field in form if field.type not in skip and field.name not in required %}
+                {# Each option question lists the car ranges that ask it, so the script can hide the rest. #}
+                {% if field.name in form.option_families %}
+                    <div data-families="{{ form.option_families[field.name] }}">{{ render_field(field) }}</div>
+                {% else %}
+                    {{ render_field(field) }}
+                {% endif %}
+            {% endfor %}
+        </details>
+
+        {{ form.submit() }}
+    </form>
+</div>
+
+<script>
+// Show only the models of the chosen make, and only the trims and engine sizes
+// of the chosen model. The server checks all of this too in validate_model and
+// match_variants, so this is only for convenience.
+(function () {
+    const make = document.getElementById("make");
+    const model = document.getElementById("model");
+    const trim = document.getElementById("trim");
+    const engine = document.getElementById("engine_cc");
+
+    // Hide the options whose data-<key> doesn't equal value. "I don't know" has no
+    // data-<key>, so it always stays visible. If onlyValues is given, also hide the
+    // options whose value isn't in it.
+    function filter(select, key, value, onlyValues = null) {
+        for (const option of select.options) {
+            const belongs =
+                (!(key in option.dataset) || option.dataset[key] === value) &&
+                (!onlyValues || !option.value || onlyValues.includes(option.value));
+            option.hidden = !belongs;
+            option.disabled = !belongs;
+        }
+        // If the selected option is now hidden, pick the first visible one.
+        if (select.selectedOptions[0] && select.selectedOptions[0].disabled) {
+            const first = Array.from(select.options).find((o) => !o.disabled);
+            select.value = first ? first.value : "";
+        }
+    }
+
+    function update() {
+        filter(model, "make", make.value);
+        // A new make can change the selected model, so read the family after filtering.
+        const family = model.value.split(":")[0];
+        filter(trim, "model", model.value);
+        // Some trims only come with some engine sizes, e.g. a GTI is 1.8 only.
+        const trimEngines = trim.selectedOptions[0] && trim.selectedOptions[0].dataset.engines;
+        filter(engine, "family", family, trimEngines ? trimEngines.split(" ") : null);
+        // Show only the option questions this car range asks.
+        for (const question of document.querySelectorAll("[data-families]")) {
+            question.hidden = !question.dataset.families.split(" ").includes(family);
+        }
+    }
+
+    make.addEventListener("change", update);
+    model.addEventListener("change", update);
+    trim.addEventListener("change", update);
+    update();
+
+    // Stop a double-click from sending the form twice.
+    const form = make.form;
+    form.addEventListener("submit", () => {
+        form.querySelector("[type=submit]").disabled = true;
+    });
+})();
+</script>
+{% endblock %}
