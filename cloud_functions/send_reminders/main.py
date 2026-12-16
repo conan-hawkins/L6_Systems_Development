@@ -25,7 +25,7 @@ def send_reminders(request):
     response = requests.get(
         os.environ["APP_URL"] + "/api/v1/reminders",
         headers={"X-API-Key": os.environ["REMINDERS_API_KEY"]},
-        timeout=30,
+        timeout=90,
     )
     response.raise_for_status()
 
