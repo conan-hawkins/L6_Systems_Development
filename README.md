@@ -167,3 +167,12 @@ that one refused email in build_email would stop all the others, and I
 added a try/except to fix this. Claude also fixed a crash in my email 
 formatting when a due date was missing.I tested it locally and received 
 the reminder email.
+
+**Deployment (Dec 2026, issue #34).** Claude gave step-by-step console
+instructions for Render, Google Cloud and Cloud Scheduler, and helped me
+debug the failed deploys from the logs (the migration running against the
+dev database, the missing secret permission, and the missing requirements).
+Claude helped me draft `docs/deployment.md` from the steps I did; I checked it
+against the Render, Atlas and Resend consoles and corrected it. I chose to
+send reminders weekly instead of daily to avoid repeat emails. I also used
+Claude to help with formatting the markdown.
