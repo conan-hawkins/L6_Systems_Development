@@ -1,4 +1,4 @@
-"""Cloud function: email each car owner their due service items (R4).
+"""Cloud function: email each car owner their due service items.
 
 Runs once a day from Cloud Scheduler. Calls the app's reminders endpoint
 with the secret key, then sends one email per car through Resend.
