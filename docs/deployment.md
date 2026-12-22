@@ -11,7 +11,7 @@ settings or in Google Secret Manager.
 | Web app (Flask + gunicorn) | Render, free Docker web service | Built from the `main` branch with the `Dockerfile`. Sleeps when idle, about 1 minute to wake. |
 | SQL database | Neon Postgres, `production` branch | Separate branch from `dev`, so testing never touches live data. |
 | NoSQL database | MongoDB Atlas | Holds the manual sections and conversations. |
-| Reminder function | Google Cloud Run function `send-reminders`, region `europe-west3` (Frankfurt) | EU region, like the databases for (GDPR). |
+| Reminder function | Google Cloud Run function `send-reminders`, region `europe-west3` (Frankfurt) | European region (GDPR). Neon is in London (`aws-eu-west-2`). |
 | Schedule | Google Cloud Scheduler job | Mondays 08:00 UK time. |
 | Email | Resend | Sends from `onboarding@resend.dev` (no own domain). |
 

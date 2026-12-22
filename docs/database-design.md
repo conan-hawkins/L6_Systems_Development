@@ -34,16 +34,16 @@ NEON POSTGRES (SQL)
 MONGODB ATLAS (NoSQL) - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 +------------------------------+          +------------------------------+
-|   conversations (planned)    |          |       manual_sections        |
+|        conversations         |          |       manual_sections        |
 +------------------------------+          +------------------------------+
 | _id (PK)                     |          | _id (PK)                     |
 | user_id -> users             |          | vehicle_id -> vehicle_ranges |
 | vehicle_id -> vehicles       |          | chapter, section             |
-| messages[] (embedded)        |          | title                        |
-+------------------------------+          | difficulty (1-5)             |
-                                          | pages[]                      |
-                                          | text (unstructured)          |
-                                          +------------------------------+
+| created_at                   |          | title                        |
+| messages[] (embedded):       |          | difficulty (1-5, or null)    |
+|   role, content,             |          | pages[]                      |
+|   warning, sections[]        |          | text (unstructured)          |
++------------------------------+          +------------------------------+
 ```
 
 Key:
@@ -61,11 +61,11 @@ Key:
 | Users, vehicles | Postgres | Structured |
 | Ranges, variants, schedules, schedule items | Postgres | Structured with JSON columns |
 | Manual sections | MongoDB | Unstructured text with semi-structured metadata |
-| Conversations (R7, planned) | MongoDB | Semi-structured |
+| Conversations | MongoDB | Semi-structured |
 
 - Data that other records depend on, or that must remain consistent, is stored in **Postgres**.
 - Large, irregular, document-shaped data is stored in **MongoDB**.
-- The **R3 "What's Due"** feature uses joins between vehicles, variants, schedules, and schedule items.
+- The **service due** feature uses joins between vehicles, variants, schedules, and schedule items.
 
 ## Postgres decisions
 
@@ -77,13 +77,13 @@ Key:
 ## MongoDB decisions
 
 - **`manual_sections`** stores one document per manual section, containing metadata and unstructured text. Manual sections vary from a few lines to several pages and some fields are optional, making them a good fit for MongoDB. A weighted text index prioritises titles over body text during searches.
-- **`conversations`** (planned) stores one document per conversation with an embedded messages array. Message structures vary, and conversations are normally read and updated as a single document. A separate messages collection would only be worthwhile for very large conversations or cross-conversation searches.
+- **`conversations`** stores one document per conversation with an embedded messages array. Message structures vary, and conversations are normally read and updated as a single document. A separate messages collection would only be worthwhile for very large conversations or cross-conversation searches.
 
 ## Cost of using two databases
 
 - Cross-database references are not enforced.
 - Transactions cannot span both databases.
-- **R8 account deletion:** MongoDB conversations are deleted first, followed by Postgres vehicles and users in a transaction. If the Postgres transaction fails, the account still exists and the user can retry. Deleting in the opposite order could leave personal data without an associated account.
+- **Account deletion:** MongoDB conversations are deleted first, followed by Postgres vehicles and users in a transaction. If the Postgres transaction fails, the account still exists and the user can retry. Deleting in the opposite order could leave personal data without an associated account.
 
 ## Alternatives
 
