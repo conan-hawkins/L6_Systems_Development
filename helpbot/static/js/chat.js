@@ -4,6 +4,22 @@
     const form = document.getElementById("chat-form");
     const messages = document.getElementById("messages");
     let conversationId = null;   // null until the first reply gives us one
+    const lockedBox = document.getElementById("chat-locked");
+    const newChatButton = document.getElementById("new-chat");
+
+    // Lock or unlock the chat box.
+    function setLocked(isLocked) {
+        form.elements.text.disabled = isLocked;
+        form.querySelector("button").disabled = isLocked;
+        lockedBox.hidden = !isLocked;
+    }
+
+    // Start a fresh conversation.
+    newChatButton.addEventListener("click", function () {
+        conversationId = null;
+        messages.replaceChildren();   // clear the old messages from the page
+        setLocked(false);
+    });
 
     // Add one message to the page.
     function show(role, text) {
@@ -32,5 +48,8 @@
         const data = await response.json();
         conversationId = data.conversation_id;   // remember for next message
         show("assistant", data.reply);
+        if (data.warning) {
+            setLocked(true);
+        }
     });
 })();

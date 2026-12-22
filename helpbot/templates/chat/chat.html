@@ -9,6 +9,11 @@
     <button type="submit">Send</button>
 </form>
 
+<div id="chat-locked" hidden>
+    <p>This chat is closed because of the safety warning. Start a new chat to ask about something else.</p>
+    <button type="button" id="new-chat">New chat</button>
+</div>
+
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
