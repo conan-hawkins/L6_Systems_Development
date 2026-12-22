@@ -38,6 +38,9 @@ class Config:
     # Session cookie hardening.
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    # The same for Flask-Login's "remember me" cookie, which has its own settings.
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
 
 
 class DevelopmentConfig(Config):
@@ -51,7 +54,9 @@ class TestingConfig(Config):
 
 
 class ProductionConfig(Config):
+    # Only send the cookies over HTTPS.
     SESSION_COOKIE_SECURE = True
+    REMEMBER_COOKIE_SECURE = True
 
 
 config_by_name = {
