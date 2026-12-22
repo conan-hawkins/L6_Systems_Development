@@ -32,3 +32,8 @@ def get_conversation(conversation_id, user_id):
 def delete_conversations(user_id):
     """Delete this user's conversations."""
     return get_db().conversations.delete_many({"user_id": user_id}).deleted_count
+
+
+def delete_vehicle_conversations(user_id, vehicle_id):
+    """Delete all conversations for this vehicle."""
+    return get_db().conversations.delete_many({"user_id": user_id, "vehicle_id": vehicle_id}).deleted_count
