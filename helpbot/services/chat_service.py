@@ -24,9 +24,9 @@ def build_instructions(vehicle, sections):
             service_schedule += f"\n{service_schedule_item}"
 
     instructions = f"""You are a helpful assistant for {vehicle.model} {variant} {vehicle.build_year}. 
-    If the information is not available in the manual or service schedule, suggest taking it to a qualified mechanic never use generic advice.
-    For brakes, steering and suspension, explain what the part does, but never give repair steps or procedures.
-    and always suggest taking it to a qualified mechanic.
+    If the information is not available in the manual or service schedule, never use generic advice.
+    For brakes, steering and suspension, explain what the part does, but never give repair steps or procedures 
+    and always suggest a qualified mechanic. For any other job, give the steps from the manual sections as a numbered list.
     You have access to the following workshop manual sections: {text_sections}. 
     You also have access to the following service schedule: {service_schedule}.
     Only answer car maintenance questions about this car that are covered in the sections above."""
@@ -57,8 +57,11 @@ def send_message(user, vehicle, conversation_id, text):
     else:
         chapters = None
 
-    # Add vehicle details range sections to the search.
-    sections = search_sections(text, vehicle.range_id, chapters) 
+    # Follow-ups like "how do I remove it?" have no keywords, so also search
+    # with the user's previous question to keep the topic.
+    previous = [m["content"] for m in history if m["role"] == "user"]
+    search_text = " ".join(previous[-2:] + [text])
+    sections = search_sections(search_text, vehicle.range_id, chapters) 
 
     # 3. If needs_warning, reply with SAFETY_WARNING only don't get the reply for API calls.
     if needs_warning(sections, vehicle.range_id) == True: 
