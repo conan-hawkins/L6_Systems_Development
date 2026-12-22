@@ -5,6 +5,7 @@ import pytest
 from helpbot.extensions import db
 from helpbot.models import User, Vehicle
 from helpbot.services.vehicle_catalogue import load_catalogue
+from helpbot.views import vehicles as vehicles_view
 
 # User credentials for logging in. The tests don't care about the password, just that the user exists.
 EMAIL = "t@example.com"
@@ -288,3 +289,16 @@ def test_second_range_model_must_match_make(client, logged_in):
     response = post_vehicle(client, **{**HATCH_CAR, "make": "Volkswagen"})
     assert b"Choose a model made by the selected make." in response.data
     assert count_vehicles() == 0
+
+
+def test_delete_other_users_vehicle_404(client, logged_in, monkeypatch):
+    "A user can't delete another user's car, and nothing is deleted."
+    def fail(*args):
+        raise AssertionError("conversations should not be deleted")
+    monkeypatch.setattr(vehicles_view, "delete_vehicle_conversations", fail)
+    other_id = add_user_2_and_vehicle()
+
+    response = client.post(f"/vehicles/{other_id}/delete")
+
+    assert response.status_code == 404
+    assert count_vehicles() == 1       # the other user's car is still there

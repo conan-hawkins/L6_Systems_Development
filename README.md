@@ -54,7 +54,7 @@ AI (Claude) was used to generate the initial project structure, as
 permitted under Tier 2 of the coursework brief. `CLAUDE.md` records the
 rules Claude Code follows when working in this repository.
 
-**R1 user accounts (Nov 2026).** I wrote the User model, forms, auth
+**User accounts (Nov 2026).** I wrote the User model, forms, auth
 routes, templates, migrations and tests. Claude Code was used to:
 
 - research Neon setup (pooled and direct connections, scale to zero,
@@ -118,7 +118,7 @@ unit and chose one table with JSON columns as semi-structured data. I renamed a 
 
 **Database design notes (Dec 2026, issue #24).** I drew the first ERD in
 `docs/database-design.md`; Claude corrected its relationships and layout.
-Claude drafted the design notes from my code and planning document and cut
+Claude drafted the design notes from my code and design notes and cut
 them down to the points the marking criteria reward. I then rewrote the
 notes in my own words. Claude only checked the facts, and where something
 was wrong it asked me questions rather than giving me the wording (for
@@ -126,13 +126,13 @@ example, I had the `range_id` duplication the wrong way round, and first
 credited the foreign keys instead of `match_variants` for keeping it
 consistent).
 
-**R3 service due (Dec 2026, issue #21).** I wrote `service_due.py`
+**Service due (Dec 2026, issue #21).** I wrote `service_due.py`
 (`add_months`, `next_due`, `due_status`, `applies` and `due_items`) and
 chose the baseline rule: if there is no service history, the item counts
 as overdue. Claude reviewed each function and identified errors, including
 `applies` using attributes the model doesn't have, `next_due` crashing when
 there was no last service, and `due_status` returning "not_due" when it
-could not tell. I wrote the tests and cut the planned list down to the ones
+could not tell. I wrote the tests and cut my first list down to the ones
 that cover the main rules.
 
 **Chat with safety rules (Dec 2026, issue #26).** I wrote the manual
@@ -147,7 +147,7 @@ app context, and a name clash. Claude explained why weak search matches
 caused a false brake warning on a turbo question and suggested a minimum 
 search score, which I added.
 
-**R8 delete account (Dec 2026, issue #28).** I wrote `delete_conversations`,
+**Delete account (Dec 2026, issue #28).** I wrote `delete_conversations`,
 `delete_account`, the `DELETE /api/v1/account` endpoint, the delete button
 and its JavaScript. Claude suggested the order (MongoDB first, then vehicles
 before the user because of the foreign key, in one commit). Claude reviewed 
@@ -157,13 +157,22 @@ a CSRF token name that didn't match the HTML. It also pointed out that the
 test could pass even if my car was never added, so I added a check before
 the delete. I tested the button in the browser with a throwaway account.
 
-**R3 reminders endpoint (Dec 2026, issue #30).** Claude suggested one
+**Reminders endpoint (Dec 2026, issue #30).** Claude suggested one
 endpoint for the cloud function instead of the per-car endpoint in my
-plan, protected by a secret key. I wrote the test, and checked the 
+original design, protected by a secret key. I wrote the test, and checked the 
 output against real data.
 
-**R4 reminder emails (Dec 2026, issue #32).** Claude identified a bug 
+**Reminder emails (Dec 2026, issue #32).** Claude identified a bug 
 that one refused email in build_email would stop all the others, and I 
 added a try/except to fix this. Claude also fixed a crash in my email 
 formatting when a due date was missing.I tested it locally and received 
 the reminder email.
+
+**Deployment (Dec 2026, issue #34).** Claude gave step-by-step console
+instructions for Render, Google Cloud and Cloud Scheduler, and helped me
+debug the failed deploys from the logs (the migration running against the
+dev database, the missing secret permission, and the missing requirements).
+Claude helped me draft `docs/deployment.md` from the steps I did; I checked it
+against the Render, Atlas and Resend consoles and corrected it. I chose to
+send reminders weekly instead of daily to avoid repeat emails. I also used
+Claude to help with formatting the markdown.

@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from helpbot.extensions import db
 from helpbot.forms import DONT_KNOW, vehicle_form_for
 from helpbot.models import Vehicle
+from helpbot.nosql.conversations import delete_vehicle_conversations
 from helpbot.services.vehicle_catalogue import load_catalogue, load_range, make_for_range
 from helpbot.services.vehicle_matching import match_variants
 
@@ -165,3 +166,15 @@ def edit(vehicle_id):
         return redirect(url_for("vehicles.index"))
 
     return render_template("vehicles/add.html", form=form, heading="Edit your car")
+
+
+@vehicles.route("/<int:vehicle_id>/delete", methods=["POST"])
+@login_required
+def delete(vehicle_id):
+    """Delete one of the user's cars and its chat history."""
+    vehicle = get_own_vehicle(vehicle_id)                           # 404 if it isn't theirs
+    delete_vehicle_conversations(current_user.id, vehicle_id)
+    db.session.delete(vehicle)
+    db.session.commit()
+    flash("Car deleted.")
+    return redirect(url_for("vehicles.index"))
