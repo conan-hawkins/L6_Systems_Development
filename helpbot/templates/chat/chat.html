@@ -1,19 +1,21 @@
 {% extends "layout.html" %}
 {% block title %}Chat - HelpBot{% endblock %}
 {% block content %}
-<h1>What questions do you have about your {{ vehicle.model }} {{ vehicle.build_year }}?</h1>
+<div class="main wide">
+    <h2>What questions do you have about your {{ vehicle.model }} {{ vehicle.build_year }}?</h2>
 
-<div id="messages"></div>
-<form id="chat-form" data-vehicle-id="{{ vehicle.id }}" data-csrf="{{ csrf_token() }}">
-    <textarea name="text" maxlength="500" required></textarea>
-    <button type="submit">Send</button>
-</form>
+    <div id="messages"></div>
+    <form id="chat-form" data-vehicle-id="{{ vehicle.id }}" data-csrf="{{ csrf_token() }}">
+        <label for="chat-text">Your question</label>
+        <textarea id="chat-text" name="text" maxlength="500" rows="3" required></textarea>
+        <button type="submit">Send</button>
+    </form>
 
-<div id="chat-locked" hidden>
-    <p>This chat is closed because of the safety warning. Start a new chat to ask about something else.</p>
-    <button type="button" id="new-chat">New chat</button>
+    <div id="chat-locked" hidden>
+        <p>This chat is closed because of the safety warning. Start a new chat to ask about something else.</p>
+        <button type="button" id="new-chat">New chat</button>
+    </div>
 </div>
-
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/chat.js') }}"></script>

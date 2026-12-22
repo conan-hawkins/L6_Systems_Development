@@ -47,7 +47,8 @@
         }
         const data = await response.json();
         conversationId = data.conversation_id;   // remember for next message
-        show("assistant", data.reply);
+        // A warning reply gets an extra class, so it is styled differently.
+        show(data.warning ? "assistant warning" : "assistant", data.reply);
         if (data.warning) {
             setLocked(true);
         }

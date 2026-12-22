@@ -1,35 +1,34 @@
 {% extends "layout.html" %}
 {% block title %}My cars - HelpBot{% endblock %}
 {% block content %}
-<div class="main">
+<div class="main wide">
     <h2>My cars</h2>
 
     {% if vehicles %}
-        <ul>
+        <ul class="car-list">
         {% for vehicle in vehicles %}
-            <li>
+            <li class="car">
                 {# model and build year, e.g. "Golf, 1988" #}
-                {{ vehicle.model }}, {{ vehicle.build_year }}
-                <br>
+                <strong class="car-name">{{ vehicle.model }}, {{ vehicle.build_year }}</strong>
                 {# mileage, e.g. "90,000 miles" #}
-                {{ "{:,}".format(vehicle.mileage) }} miles
-                <br>
+                <span>{{ "{:,}".format(vehicle.mileage) }} miles</span>
                 {% if vehicle.variant %}
                     {# the variant's name, e.g. "1.6 or 1.8 litre 8-valve, built from August 1985" #}
-                    {{ vehicle.variant.name }}
+                    <span class="muted">{{ vehicle.variant.name }}</span>
                 {% else %}
-                    Not confirmed yet
+                    <span class="muted">Not confirmed yet</span>
                 {% endif %}
-                <br>
-                {# link to the car's edit page, e.g. "/vehicles/1/edit" #}
-                <a href="{{ url_for('vehicles.edit', vehicle_id=vehicle.id) }}">Edit</a>
-                <a href="{{ url_for('chat.index', vehicle_id=vehicle.id) }}">Ask a question</a>
-                
-                <form method="post" action="{{ url_for('vehicles.delete', vehicle_id=vehicle.id) }}"
-                    onsubmit="return confirm('Delete this car and its chat history?');">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit">Delete</button>
-                </form>
+
+                <div class="car-actions">
+                    {# link to the car's edit page, e.g. "/vehicles/1/edit" #}
+                    <a class="button-link" href="{{ url_for('chat.index', vehicle_id=vehicle.id) }}">Ask a question</a>
+                    <a class="button-link secondary" href="{{ url_for('vehicles.edit', vehicle_id=vehicle.id) }}">Edit</a>
+                    <form method="post" action="{{ url_for('vehicles.delete', vehicle_id=vehicle.id) }}"
+                        onsubmit="return confirm('Delete this car and its chat history?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="danger small">Delete</button>
+                    </form>
+                </div>
             </li>
         {% endfor %}
         </ul>
@@ -37,10 +36,13 @@
         <p>You haven't added a car yet.</p>
     {% endif %}
 
-    <a href="{{ url_for('vehicles.add') }}">Add a car</a>
+    <a class="button-link" href="{{ url_for('vehicles.add') }}">Add a car</a>
 
-    <p>Delete my account. This removes your cars and chat history and can't be undone.</p>
-    <button type="button" id="delete-account" data-csrf="{{ csrf_token() }}">Delete my account</button>
+    <section class="danger-zone">
+        <h3>Delete my account</h3>
+        <p>This removes your cars and chat history and can't be undone.</p>
+        <button type="button" id="delete-account" class="danger small" data-csrf="{{ csrf_token() }}">Delete my account</button>
+    </section>
 </div>
 {% endblock %}
 
